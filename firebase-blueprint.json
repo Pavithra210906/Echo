@@ -1,0 +1,455 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Premium user profile records incorporating identity details and system-calculated state metrics.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "User's unique identification matching Firebase Authentication UID."
+        },
+        "name": {
+          "type": "string",
+          "description": "Displayed human username."
+        },
+        "email": {
+          "type": "string",
+          "description": "Primary communication address."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp indicating registration."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp indicating the last profile update."
+        }
+      },
+      "required": ["userId", "name", "email", "createdAt", "updatedAt"]
+    },
+    "Assessment": {
+      "title": "Assessment",
+      "description": "Comprehensive history of multivariate bio-scorecard assessments submitted by the user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Referenced user's unique authentication ID."
+        },
+        "sleep": {
+          "type": "number",
+          "description": "Average hours of daily sleep rest depth."
+        },
+        "stress": {
+          "type": "string",
+          "enum": ["low", "moderate", "high", "critical"],
+          "description": "Estimated level of cortisol/daily stress exposure."
+        },
+        "exercise": {
+          "type": "string",
+          "enum": ["sedentary", "moderate", "active", "athletic"],
+          "description": "Aerobic energy expenditure movement level."
+        },
+        "energy": {
+          "type": "string",
+          "enum": ["sluggish", "balanced", "energized"],
+          "description": "Self-reported starting daily alertness level."
+        },
+        "screenTime": {
+          "type": "string",
+          "enum": ["low", "medium", "high", "excessive"],
+          "description": "Daily digital exposure consumption rate."
+        },
+        "water": {
+          "type": "number",
+          "description": "Calculated metabolic hydration volume in glasses per day."
+        },
+        "mindfulness": {
+          "type": "string",
+          "enum": ["none", "occasional", "daily"],
+          "description": "Regularity of meditation or nervous system down-regulation tracks."
+        },
+        "focusHours": {
+          "type": "number",
+          "description": "Average prime hours of flow-state deep focus per day."
+        },
+        "dietQuality": {
+          "type": "string",
+          "enum": ["poor", "average", "excellent"],
+          "description": "Nutrition quality baseline rating."
+        },
+        "socialConnection": {
+          "type": "string",
+          "enum": ["isolated", "moderate", "connected"],
+          "description": "Felt baseline of biological and tribal connection."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when this assessment was logged."
+        }
+      },
+      "required": ["userId", "sleep", "stress", "exercise", "energy", "screenTime", "water", "createdAt"]
+    },
+    "Prediction": {
+      "title": "Prediction",
+      "description": "ML pipeline calculation snapshots mapping baseline variables to high-level clinical indexes.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Reference UID."
+        },
+        "lifeScore": {
+          "type": "number",
+          "description": "System-calibrated biological optimization score (0-100)."
+        },
+        "burnoutRisk": {
+          "type": "number",
+          "description": "Multi-cluster calculated burnout probability index (%)."
+        },
+        "estimatedAge": {
+          "type": "number",
+          "description": "Optimized biological age approximation."
+        },
+        "energyCapacity": {
+          "type": "number",
+          "description": "Calculated energy storage coefficient."
+        },
+        "recoveryCapacity": {
+          "type": "number",
+          "description": "Calculated physiological and cardiovascular rest coefficient."
+        },
+        "modelID": {
+          "type": "string",
+          "description": "Unique model version hash used for audit/traceability."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp of inference recording."
+        }
+      },
+      "required": ["userId", "lifeScore", "burnoutRisk", "estimatedAge", "energyCapacity", "recoveryCapacity", "createdAt"]
+    },
+    "LifeScoreHistory": {
+      "title": "LifeScoreHistory",
+      "description": "Chronological history logs of LifeScore fluctuation patterns over user journey tracks.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Reference UID."
+        },
+        "score": {
+          "type": "number",
+          "description": "Calculated LifeScore (0-100)."
+        },
+        "source": {
+          "type": "string",
+          "enum": ["assessment", "simulator", "re-calibration"],
+          "description": "Process pipeline that generated this entry."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp of history insertion."
+        }
+      },
+      "required": ["userId", "score", "source", "createdAt"]
+    },
+    "BurnoutHistory": {
+      "title": "BurnoutHistory",
+      "description": "Historical timeline records tracking predicted burnout risk levels over training epochs.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Reference UID."
+        },
+        "burnoutRisk": {
+          "type": "number",
+          "description": "Assessed burnout risk percentage (0-100)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp of history insertion."
+        }
+      },
+      "required": ["userId", "burnoutRisk", "createdAt"]
+    },
+    "SimulatorHistory": {
+      "title": "SimulatorHistory",
+      "description": "What-if simulation inputs and outputs logged during user testing on the Future Self Simulator engine.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Reference UID."
+        },
+        "sleepHours": {
+          "type": "number",
+          "description": "Simulated average rest duration."
+        },
+        "exerciseDays": {
+          "type": "number",
+          "description": "Simulated exercise frequency score."
+        },
+        "stressLevel": {
+          "type": "number",
+          "description": "Simulated stress or cortisol rating (1-10)."
+        },
+        "projectedLifeScore": {
+          "type": "number",
+          "description": "ML-predicted projected LifeScore based on simulator variables."
+        },
+        "projectedBurnoutRisk": {
+          "type": "number",
+          "description": "ML-predicted projected burnout risk."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp of simulation event."
+        }
+      },
+      "required": ["userId", "sleepHours", "exerciseDays", "stressLevel", "projectedLifeScore", "projectedBurnoutRisk", "createdAt"]
+    },
+    "HabitTracking": {
+      "title": "HabitTracking",
+      "description": "Active and finished habits with micro-multiplier impact returns.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Reference UID."
+        },
+        "habitName": {
+          "type": "string",
+          "description": "Descriptive target habit."
+        },
+        "category": {
+          "type": "string",
+          "description": "Domain (e.g., Sleep, Exercise, Hydration)."
+        },
+        "frequency": {
+          "type": "string",
+          "description": "Daily/weekly targeted occurrence."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "paused", "completed"],
+          "description": "Current system status."
+        },
+        "expectedLifeScoreGain": {
+          "type": "number",
+          "description": "Feature-importance predicted positive shift in LifeScore."
+        },
+        "expectedBurnoutReduction": {
+          "type": "number",
+          "description": "Predicted reduction in burnout risk index."
+        },
+        "expectedEnergyImprovement": {
+          "type": "number",
+          "description": "Predicted positive shift in energy capacity index."
+        },
+        "expectedRecoveryImprovement": {
+          "type": "number",
+          "description": "Predicted positive shift in recovery capacity index."
+        },
+        "streakCount": {
+          "type": "number",
+          "description": "Current consecutive habit compliance streak."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp of baseline creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp of last updates."
+        }
+      },
+      "required": ["userId", "habitName", "category", "status", "expectedLifeScoreGain", "createdAt", "updatedAt"]
+    },
+    "FutureForecast": {
+      "title": "FutureForecast",
+      "description": "Multi-point forecast calculations plotted along drift vs. evolution tracks.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Reference UID."
+        },
+        "timeframe": {
+          "type": "string",
+          "enum": ["6-months", "1-year", "5-years"],
+          "description": "Target future prediction slot."
+        },
+        "unoptimizedScore": {
+          "type": "number",
+          "description": "Predicted LifeScore under unoptimized drift patterns."
+        },
+        "unoptimizedAge": {
+          "type": "number",
+          "description": "Predicted biological age under unoptimized drift patterns."
+        },
+        "unoptimizedBurnout": {
+          "type": "number",
+          "description": "Predicted burnout risk under unoptimized drift patterns."
+        },
+        "optimizedScore": {
+          "type": "number",
+          "description": "Predicted LifeScore under evolutionary habits."
+        },
+        "optimizedAge": {
+          "type": "number",
+          "description": "Predicted biological age under evolutionary habits."
+        },
+        "optimizedBurnout": {
+          "type": "number",
+          "description": "Predicted burnout risk under evolutionary habits."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Prediction generation timestamp."
+        }
+      },
+      "required": [
+        "userId",
+        "timeframe",
+        "unoptimizedScore",
+        "unoptimizedAge",
+        "unoptimizedBurnout",
+        "optimizedScore",
+        "optimizedAge",
+        "optimizedBurnout",
+        "createdAt"
+      ]
+    },
+    "FutureSelfMessage": {
+      "title": "FutureSelfMessage",
+      "description": "Double-sided timeline letters written by the user's Future Self Mirror system.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Reference UID."
+        },
+        "timeframe": {
+          "type": "string",
+          "enum": ["6-months", "1-year", "5-years"],
+          "description": "Target projection timeframe partition."
+        },
+        "currentPathLetter": {
+          "type": "string",
+          "description": "First-person correspondence warning against the unoptimized habit drift track."
+        },
+        "improvedPathLetter": {
+          "type": "string",
+          "description": "First-person correspondence celebrating the optimized evolutionary track."
+        },
+        "isAiGenerated": {
+          "type": "boolean",
+          "description": "Flag indicating if the text was synthesized via Gemini AI model vs heuristic regressors."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Time of transmission."
+        }
+      },
+      "required": ["userId", "timeframe", "currentPathLetter", "improvedPathLetter", "isAiGenerated", "createdAt"]
+    },
+    "AiInsight": {
+      "title": "AiInsight",
+      "description": "Calculated SHAP feature importance patterns and lifestyle alerts mapping diagnostic explanations.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Reference UID."
+        },
+        "positiveDriver": {
+          "type": "string",
+          "description": "Primary driver boosting baseline LifeScore."
+        },
+        "negativeDriver": {
+          "type": "string",
+          "description": "Primary metabolic drag lowering baseline score."
+        },
+        "hiddenPattern": {
+          "type": "string",
+          "description": "Identified co-varying trait interaction cluster."
+        },
+        "burnoutTrigger": {
+          "type": "string",
+          "description": "Identified high-impact burnout multiplier threshold."
+        },
+        "futureRiskIndicator": {
+          "type": "string",
+          "description": "Warning of projected future cellular or longevity drift risks."
+        },
+        "explainableText": {
+          "type": "string",
+          "description": "Polished text representation translating AI insights to simple explanations."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp logged."
+        }
+      },
+      "required": ["userId", "positiveDriver", "negativeDriver", "hiddenPattern", "burnoutTrigger", "futureRiskIndicator", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "Root userCollection for identifying authorized profile entities."
+    },
+    "/users/{userId}/assessments/{assessmentId}": {
+      "schema": "Assessment",
+      "description": "Subcollection mapping historic comprehensive bio-scorecard assessments."
+    },
+    "/users/{userId}/predictions/{predictionId}": {
+      "schema": "Prediction",
+      "description": "Subcollection storing real-time and historical inference records."
+    },
+    "/users/{userId}/lifescore_history/{historyId}": {
+      "schema": "LifeScoreHistory",
+      "description": "High-frequency tracking subcollection of past LifeScores."
+    },
+    "/users/{userId}/burnout_history/{historyId}": {
+      "schema": "BurnoutHistory",
+      "description": "Subcollection charting the historic line-plot trends inside burnout calculations."
+    },
+    "/users/{userId}/simulator_history/{historyId}": {
+      "schema": "SimulatorHistory",
+      "description": "Log records tracking parameters played inside what-if scenarios."
+    },
+    "/users/{userId}/habit_tracking/{habitId}": {
+      "schema": "HabitTracking",
+      "description": "Interactive subcollection tracking user-selected habit goals."
+    },
+    "/users/{userId}/forecast_history/{forecastId}": {
+      "schema": "FutureForecast",
+      "description": "Plotted datasets tracking the evolution of predictive life paths."
+    },
+    "/users/{userId}/future_messages/{messageId}": {
+      "schema": "FutureSelfMessage",
+      "description": "Subcollection storing historical letters delivered from the Future Self Mirror."
+    },
+    "/users/{userId}/ai_insights/{insightId}": {
+      "schema": "AiInsight",
+      "description": "Subcollection recording historical explainable AI insight vectors."
+    }
+  }
+}

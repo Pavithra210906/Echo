@@ -1,0 +1,220 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // 1. Global Safety Net - Default Deny Catch-All
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Comprehensive global helper primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Entity validator logic helpers
+    function isValidUser(data) {
+      return data.keys().hasAll(['userId', 'name', 'email', 'createdAt', 'updatedAt'])
+        && data.keys().size() == 5
+        && data.userId == request.auth.uid
+        && data.name is string
+        && data.name.size() <= 100
+        && data.email is string
+        && data.email.size() <= 200;
+    }
+
+    function isValidAssessment(data) {
+      return data.keys().hasAll(['userId', 'sleep', 'stress', 'exercise', 'energy', 'screenTime', 'water', 'createdAt'])
+        && data.userId == request.auth.uid
+        && data.sleep is number
+        && data.sleep >= 0
+        && data.sleep <= 24
+        && data.stress in ['low', 'moderate', 'high', 'critical']
+        && data.exercise in ['sedentary', 'moderate', 'active', 'athletic']
+        && data.energy in ['sluggish', 'balanced', 'energized']
+        && data.screenTime in ['low', 'medium', 'high', 'excessive']
+        && data.water is number
+        && data.water >= 0
+        && data.water <= 50;
+    }
+
+    function isValidPrediction(data) {
+      return data.keys().hasAll(['userId', 'lifeScore', 'burnoutRisk', 'estimatedAge', 'energyCapacity', 'recoveryCapacity', 'createdAt'])
+        && data.userId == request.auth.uid
+        && data.lifeScore is number
+        && data.lifeScore >= 0
+        && data.lifeScore <= 100
+        && data.burnoutRisk is number
+        && data.burnoutRisk >= 0
+        && data.burnoutRisk <= 100
+        && data.estimatedAge is number
+        && data.energyCapacity is number
+        && data.recoveryCapacity is number;
+    }
+
+    function isValidLifeScoreHistory(data) {
+      return data.keys().hasAll(['userId', 'score', 'source', 'createdAt'])
+        && data.userId == request.auth.uid
+        && data.score is number
+        && data.score >= 0
+        && data.score <= 100
+        && data.source in ['assessment', 'simulator', 're-calibration'];
+    }
+
+    function isValidBurnoutHistory(data) {
+      return data.keys().hasAll(['userId', 'burnoutRisk', 'createdAt'])
+        && data.userId == request.auth.uid
+        && data.burnoutRisk is number
+        && data.burnoutRisk >= 0
+        && data.burnoutRisk <= 100;
+    }
+
+    function isValidSimulatorHistory(data) {
+      return data.keys().hasAll(['userId', 'sleepHours', 'exerciseDays', 'stressLevel', 'projectedLifeScore', 'projectedBurnoutRisk', 'createdAt'])
+        && data.userId == request.auth.uid
+        && data.sleepHours is number
+        && data.exerciseDays is number
+        && data.stressLevel is number
+        && data.projectedLifeScore is number
+        && data.projectedBurnoutRisk is number;
+    }
+
+    function isValidHabitTracking(data) {
+      return data.keys().hasAll(['userId', 'habitName', 'category', 'status', 'expectedLifeScoreGain', 'createdAt', 'updatedAt'])
+        && data.userId == request.auth.uid
+        && data.habitName is string
+        && data.habitName.size() <= 128
+        && data.category is string
+        && data.status in ['active', 'paused', 'completed']
+        && data.expectedLifeScoreGain is number;
+    }
+
+    function isValidFutureForecast(data) {
+      return data.keys().hasAll(['userId', 'timeframe', 'unoptimizedScore', 'unoptimizedAge', 'unoptimizedBurnout', 'optimizedScore', 'optimizedAge', 'optimizedBurnout', 'createdAt'])
+        && data.userId == request.auth.uid
+        && data.timeframe in ['6-months', '1-year', '5-years']
+        && data.unoptimizedScore is number
+        && data.unoptimizedAge is number
+        && data.unoptimizedBurnout is number
+        && data.optimizedScore is number
+        && data.optimizedAge is number
+        && data.optimizedBurnout is number;
+    }
+
+    function isValidFutureSelfMessage(data) {
+      return data.keys().hasAll(['userId', 'timeframe', 'currentPathLetter', 'improvedPathLetter', 'isAiGenerated', 'createdAt'])
+        && data.userId == request.auth.uid
+        && data.timeframe in ['6-months', '1-year', '5-years']
+        && data.currentPathLetter is string
+        && data.improvedPathLetter is string
+        && data.isAiGenerated is bool;
+    }
+
+    function isValidAiInsight(data) {
+      return data.keys().hasAll(['userId', 'positiveDriver', 'negativeDriver', 'hiddenPattern', 'burnoutTrigger', 'futureRiskIndicator', 'createdAt'])
+        && data.userId == request.auth.uid
+        && data.positiveDriver is string
+        && data.negativeDriver is string
+        && data.hiddenPattern is string
+        && data.burnoutTrigger is string
+        && data.futureRiskIndicator is string;
+    }
+
+    // 2. Secured Users Partition
+    match /users/{userId} {
+      // Validate that userId matches and incoming schema satisfies User constraints
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow create: if isOwner(userId) && isValidId(userId) && isValidUser(incoming()) && incoming().createdAt == request.time;
+      allow update: if isOwner(userId) && isValidId(userId) && isValidUser(incoming()) && incoming().updatedAt == request.time && incoming().createdAt == existing().createdAt;
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      // Subcollection: Assessments
+      match /assessments/{assessmentId} {
+        allow get, list: if isOwner(userId) && isValidId(assessmentId);
+        allow create: if isOwner(userId) && isValidId(assessmentId) && isValidAssessment(incoming()) && incoming().createdAt == request.time;
+        allow update: if isOwner(userId) && isValidId(assessmentId) && isValidAssessment(incoming()) && incoming().createdAt == existing().createdAt;
+        allow delete: if isOwner(userId) && isValidId(assessmentId);
+      }
+
+      // Subcollection: Predictions
+      match /predictions/{predictionId} {
+        allow get, list: if isOwner(userId) && isValidId(predictionId);
+        allow create: if isOwner(userId) && isValidId(predictionId) && isValidPrediction(incoming()) && incoming().createdAt == request.time;
+        allow update: if isOwner(userId) && isValidId(predictionId) && isValidPrediction(incoming()) && incoming().createdAt == existing().createdAt;
+        allow delete: if isOwner(userId) && isValidId(predictionId);
+      }
+
+      // Subcollection: LifeScoreHistory
+      match /lifescore_history/{historyId} {
+        allow get, list: if isOwner(userId) && isValidId(historyId);
+        allow create: if isOwner(userId) && isValidId(historyId) && isValidLifeScoreHistory(incoming()) && incoming().createdAt == request.time;
+        allow update: if isOwner(userId) && isValidId(historyId) && isValidLifeScoreHistory(incoming()) && incoming().createdAt == existing().createdAt;
+        allow delete: if isOwner(userId) && isValidId(historyId);
+      }
+
+      // Subcollection: BurnoutHistory
+      match /burnout_history/{historyId} {
+        allow get, list: if isOwner(userId) && isValidId(historyId);
+        allow create: if isOwner(userId) && isValidId(historyId) && isValidBurnoutHistory(incoming()) && incoming().createdAt == request.time;
+        allow update: if isOwner(userId) && isValidId(historyId) && isValidBurnoutHistory(incoming()) && incoming().createdAt == existing().createdAt;
+        allow delete: if isOwner(userId) && isValidId(historyId);
+      }
+
+      // Subcollection: SimulatorHistory
+      match /simulator_history/{historyId} {
+        allow get, list: if isOwner(userId) && isValidId(historyId);
+        allow create: if isOwner(userId) && isValidId(historyId) && isValidSimulatorHistory(incoming()) && incoming().createdAt == request.time;
+        allow update: if isOwner(userId) && isValidId(historyId) && isValidSimulatorHistory(incoming()) && incoming().createdAt == existing().createdAt;
+        allow delete: if isOwner(userId) && isValidId(historyId);
+      }
+
+      // Subcollection: HabitTracking
+      match /habit_tracking/{habitId} {
+        allow get, list: if isOwner(userId) && isValidId(habitId);
+        allow create: if isOwner(userId) && isValidId(habitId) && isValidHabitTracking(incoming()) && incoming().createdAt == request.time;
+        allow update: if isOwner(userId) && isValidId(habitId) && isValidHabitTracking(incoming()) && incoming().updatedAt == request.time && incoming().createdAt == existing().createdAt;
+        allow delete: if isOwner(userId) && isValidId(habitId);
+      }
+
+      // Subcollection: ForecastHistory
+      match /forecast_history/{forecastId} {
+        allow get, list: if isOwner(userId) && isValidId(forecastId);
+        allow create: if isOwner(userId) && isValidId(forecastId) && isValidFutureForecast(incoming()) && incoming().createdAt == request.time;
+        allow update: if isOwner(userId) && isValidId(forecastId) && isValidFutureForecast(incoming()) && incoming().createdAt == existing().createdAt;
+        allow delete: if isOwner(userId) && isValidId(forecastId);
+      }
+
+      // Subcollection: FutureMessages
+      match /future_messages/{messageId} {
+        allow get, list: if isOwner(userId) && isValidId(messageId);
+        allow create: if isOwner(userId) && isValidId(messageId) && isValidFutureSelfMessage(incoming()) && incoming().createdAt == request.time;
+        allow update: if isOwner(userId) && isValidId(messageId) && isValidFutureSelfMessage(incoming()) && incoming().createdAt == existing().createdAt;
+        allow delete: if isOwner(userId) && isValidId(messageId);
+      }
+
+      // Subcollection: AiInsights
+      match /ai_insights/{insightId} {
+        allow get, list: if isOwner(userId) && isValidId(insightId);
+        allow create: if isOwner(userId) && isValidId(insightId) && isValidAiInsight(incoming()) && incoming().createdAt == request.time;
+        allow update: if isOwner(userId) && isValidId(insightId) && isValidAiInsight(incoming()) && incoming().createdAt == existing().createdAt;
+        allow delete: if isOwner(userId) && isValidId(insightId);
+      }
+    }
+  }
+}

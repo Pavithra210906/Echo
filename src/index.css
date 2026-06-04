@@ -1,0 +1,99 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Outfit", sans-serif;
+}
+
+@variant dark (&:where(.dark, .dark *));
+
+/* Global Smooth Dark Mode overrides for handcrafted dashboard elements */
+.dark body {
+  background-color: #0b0f19 !important;
+  color: #f1f5f9 !important;
+}
+
+.dark aside {
+  background-color: #111827 !important;
+  border-color: #1f2937 !important;
+}
+
+.dark aside header, .dark aside nav {
+  border-color: #1f2937 !important;
+}
+
+.dark h1, .dark h2, .dark h3, .dark h4 {
+  color: #ffffff !important;
+}
+
+.dark .bg-white {
+  background-color: #111827 !important;
+}
+
+.dark .border-slate-100,
+.dark .border-slate-200,
+.dark .border-slate-200\/60,
+.dark .border-slate-250,
+.dark .border-slate-150 {
+  border-color: #1f2937 !important;
+}
+
+.dark .bg-slate-50,
+.dark .bg-slate-50\/50 {
+  background-color: #1f2937 !important;
+}
+
+.dark .text-slate-900,
+.dark .text-slate-800,
+.dark .text-slate-950 {
+  color: #f8fafc !important;
+}
+
+.dark .text-slate-700,
+.dark .text-slate-650 {
+  color: #cbd5e1 !important;
+}
+
+.dark input[type="text"],
+.dark input[type="email"],
+.dark input[type="password"] {
+  background-color: #1f2937 !important;
+  border-color: #374151 !important;
+  color: #ffffff !important;
+}
+
+.dark select {
+  background-color: #1f2937 !important;
+  border-color: #374151 !important;
+  color: #ffffff !important;
+}
+
+.dark input[type="range"] {
+  background-color: #374151 !important;
+}
+
+.dark .text-slate-500,
+.dark .text-slate-550 {
+  color: #94a3b8 !important;
+}
+
+.dark button.bg-white {
+  background-color: #1f2937 !important;
+  color: #e2e8f0 !important;
+  border-color: #374151 !important;
+}
+
+.dark button.bg-white:hover {
+  background-color: #111827 !important;
+}
+
+.dark .divide-slate-100 > * + * {
+  border-color: #1f2937 !important;
+}
+
+/* Specific charts and dashboard container custom adjustments */
+.dark .chart-line {
+  stroke: #10b981 !important;
+}
+

@@ -1,0 +1,8 @@
+{
+  "name": "ECHO",
+  "description": "An AI-powered Future Self Intelligence Platform. Discover where your habits are leading, explore alternate futures, and receive personalized messages from the person you are becoming.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
